@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cosmic Particles | Interactive Experience</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Exo 2', sans-serif;
+            background: #0a0e17;
+            color: #fff;
+            overflow: hidden;
+            height: 100vh;
+            position: relative;
+        }
+        
+        #particles-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+        
+        .container {
+            position: relative;
+            z-index: 2;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 0;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 10;
+            padding: 1.5rem 2rem;
+        }
+        
+        .logo {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            font-size: 2rem;
+            background: linear-gradient(90deg, #00d9ff, #ff00c8);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 15px rgba(0, 217, 255, 0.3);
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+        }
+        
+        .nav-links a {
+            color: #a0aec0;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            position: relative;
+            padding: 0.5rem 0;
+        }
+        
+        .nav-links a:hover {
+            color: #00d9ff;
+        }
+        
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #00d9ff, #ff00c8);
+            transition: width 0.3s ease;
+        }
+        
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+        
+        .hero {
+            max-width: 800px;
+            margin-top: 3rem;
+        }
+        
+        .hero h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 4.5rem;
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(90deg, #00d9ff, #ff00c8);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 20px rgba(0, 217, 255, 0.3);
+        }
+        
+        .hero p {
+            font-size: 1.4rem;
+            line-height: 1.6;
+            color: #cbd5e0;
+            margin-bottom: 2.5rem;
+            max-width: 600px;
+        }
+        
+        .cta-button {
+            display: inline-block;
+            padding: 1rem 2.5rem;
+            background: linear-gradient(90deg, #00d9ff, #ff00c8);
+            color: white;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(0, 217, 255, 0.3);
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+        
+        .cta-button:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 217, 255, 0.5);
+        }
+        
+        .cta-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, #ff00c8, #00d9ff);
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .cta-button:hover::before {
+            opacity: 1;
+        }
+        
+        .features {
+            display: flex;
+            gap: 2rem;
+            margin-top: 5rem;
+            flex-wrap: wrap;
+        }
+        
+        .feature-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 1.5rem;
+            flex: 1;
+            min-width: 250px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 217, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-10px);
+            border-color: rgba(0, 217, 255, 0.3);
+            box-shadow: 0 15px 30px rgba(0, 217, 255, 0.1);
+        }
+        
+        .feature-card i {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(90deg, #00d9ff, #ff00c8);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .feature-card h3 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            margin-bottom: 0.8rem;
+        }
+        
+        .feature-card p {
+            color: #a0aec0;
+            line-height: 1.5;
+        }
+        
+        .instructions {
+            position: absolute;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            color: #718096;
+            font-size: 0.9rem;
+            z-index: 5;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 0.8rem 1.5rem;
+            border-radius: 20px;
+            backdrop-filter: blur(5px);
+        }
+        
+        .instructions i {
+            margin-right: 0.5rem;
+            color: #00d9ff;
+        }
+        
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 3rem;
+            }
+            
+            .hero p {
+                font-size: 1.2rem;
+            }
+            
+            .nav-links {
+                display: none;
+            }
+            
+            .features {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="particles-canvas"></canvas>
+    
+    <header>
+        <div class="logo">COSMIC<span style="color: #ff00c8">.</span></div>
+        <nav class="nav-links">
+            <a href="#home">Home</a>
+            <a href="#about">About</a>
+            <a href="#features">Features</a>
+            <a href="#contact">Contact</a>
+        </nav>
+    </header>
+    
+    <div class="container">
+        <div class="hero">
+            <h1>EXPERIENCE THE COSMIC INTERACTIVE UNIVERSE</h1>
+            <p>Immerse yourself in a dynamic visual experience where particles respond to your every movement. Explore the intersection of technology and design.</p>
+            <a href="#explore" class="cta-button">BEGIN EXPLORATION <i class="fas fa-rocket"></i></a>
+        </div>
+        
+        <div class="features">
+            <div class="feature-card">
+                <i class="fas fa-magic"></i>
+                <h3>Interactive Particles</h3>
+                <p>Move your cursor around the screen to influence the behavior of thousands of animated particles in real-time.</p>
+            </div>
+            <div class="feature-card">
+                <i class="fas fa-palette"></i>
+                <h3>Dynamic Visuals</h3>
+                <p>Enjoy constantly changing color schemes and particle patterns that create a unique experience every time.</p>
+            </div>
+            <div class="feature-card">
+                <i class="fas fa-bolt"></i>
+                <h3>Real-time Physics</h3>
+                <p>Particles react with realistic physics, creating connections and avoiding collisions as you interact.</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="instructions">
+        <i class="fas fa-mouse-pointer"></i> Move your cursor to interact with particles
+    </div>
+
+    <script>
+        // Particle system implementation
+        const canvas = document.getElementById('particles-canvas');
+        const ctx = canvas.getContext('2d');
+        
+        // Set canvas to full window size
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        
+        // Mouse position tracking
+        const mouse = {
+            x: canvas.width / 2,
+            y: canvas.height / 2,
+            radius: 100
+        };
+        
+        // Update mouse position on mouse move
+        window.addEventListener('mousemove', (event) => {
+            mouse.x = event.x;
+            mouse.y = event.y;
+        });
+        
+        // Resize canvas when window is resized
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            initParticles();
+        });
+        
+        // Particle class
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 3 + 1;
+                this.speedX = Math.random() * 3 - 1.5;
+                this.speedY = Math.random() * 3 - 1.5;
+                this.color = this.getRandomColor();
+                this.originalColor = this.color;
+                this.targetColor = this.getRandomColor();
+                this.colorTransition = 0;
+                this.colorSpeed = Math.random() * 0.02 + 0.005;
+            }
+            
+            getRandomColor() {
+                const colors = [
+                    '#00d9ff', '#ff00c8', '#00ff9d', '#ffcc00', '#9d4edd'
+                ];
+                return colors[Math.floor(Math.random() * colors.length)];
+            }
+            
+            update() {
+                // Move particle
+                this.x += this.speedX;
+                this.y += this.speedY;
+                
+                // Bounce off edges
+                if (this.x > canvas.width || this.x < 0) {
+                    this.speedX = -this.speedX;
+                }
+                if (this.y > canvas.height || this.y < 0) {
+                    this.speedY = -this.speedY;
+                }
+                
+                // Mouse interaction
+                const dx = mouse.x - this.x;
+                const dy = mouse.y - this.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                
+                if (distance < mouse.radius) {
+                    // Push particles away from mouse
+                    const force = (mouse.radius - distance) / mouse.radius;
+                    const directionX = dx / distance;
+                    const directionY = dy / distance;
+                    
+                    this.x -= directionX * force * 10;
+                    this.y -= directionY * force * 10;
+                    
+                    // Change color when near mouse
+                    this.color = '#ffffff';
+                } else {
+                    // Gradually transition back to original color
+                    if (this.color !== this.targetColor) {
+                        this.colorTransition += this.colorSpeed;
+                        if (this.colorTransition >= 1) {
+                            this.colorTransition = 1;
+                            this.originalColor = this.targetColor;
+                            this.targetColor = this.getRandomColor();
+                            this.colorTransition = 0;
+                        }
+                        
+                        // Calculate intermediate color
+                        const r1 = parseInt(this.originalColor.slice(1, 3), 16);
+                        const g1 = parseInt(this.originalColor.slice(3, 5), 16);
+                        const b1 = parseInt(this.originalColor.slice(5, 7), 16);
+                        
+                        const r2 = parseInt(this.targetColor.slice(1, 3), 16);
+                        const g2 = parseInt(this.targetColor.slice(3, 5), 16);
+                        const b2 = parseInt(this.targetColor.slice(5, 7), 16);
+                        
+                        const r = Math.round(r1 + (r2 - r1) * this.colorTransition);
+                        const g = Math.round(g1 + (g2 - g1) * this.colorTransition);
+                        const b = Math.round(b1 + (b2 - b1) * this.colorTransition);
+                        
+                        this.color = `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b.toString(16).padStart(2, '0')}`;
+                    }
+                }
+                
+                // Randomly change direction occasionally
+                if (Math.random() < 0.01) {
+                    this.speedX = Math.random() * 4 - 2;
+                    this.speedY = Math.random() * 4 - 2;
+                }
+            }
+            
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Add glow effect
+                ctx.shadowColor = this.color;
+                ctx.shadowBlur = 15;
+                ctx.fill();
+                ctx.shadowBlur = 0;
+            }
+        }
+        
+        // Create particles
+        let particles = [];
+        
+        function initParticles() {
+            particles = [];
+            const particleCount = Math.floor((canvas.width * canvas.height) / 9000);
+            
+            for (let i = 0; i < particleCount; i++) {
+                particles.push(new Particle());
+            }
+        }
+        
+        // Connect particles with lines
+        function connectParticles() {
+            const maxDistance = 150;
+            
+            for (let a = 0; a < particles.length; a++) {
+                for (let b = a; b < particles.length; b++) {
+                    const dx = particles[a].x - particles[b].x;
+                    const dy = particles[a].y - particles[b].y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    
+                    if (distance < maxDistance) {
+                        const opacity = 1 - (distance / maxDistance);
+                        ctx.strokeStyle = `rgba(0, 217, 255, ${opacity * 0.3})`;
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        ctx.moveTo(particles[a].x, particles[a].y);
+                        ctx.lineTo(particles[b].x, particles[b].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+        }
+        
+        // Animation loop
+        function animate() {
+            // Clear canvas with a slight fade effect for trailing effect
+            ctx.fillStyle = 'rgba(10, 14, 23, 0.05)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Update and draw particles
+            particles.forEach(particle => {
+                particle.update();
+                particle.draw();
+            });
+            
+            // Connect particles with lines
+            connectParticles();
+            
+            requestAnimationFrame(animate);
+        }
+        
+        // Initialize and start animation
+        initParticles();
+        animate();
+        
+        // Add interaction to CTA button
+        document.querySelector('.cta-button').addEventListener('click', function(e) {
+            e.preventDefault();
+            
+            // Create a burst of particles from the button
+            const buttonRect = this.getBoundingClientRect();
+            const centerX = buttonRect.left + buttonRect.width / 2;
+            const centerY = buttonRect.top + buttonRect.height / 2;
+            
+            for (let i = 0; i < 50; i++) {
+                const burstParticle = new Particle();
+                burstParticle.x = centerX;
+                burstParticle.y = centerY;
+                burstParticle.speedX = Math.random() * 10 - 5;
+                burstParticle.speedY = Math.random() * 10 - 5;
+                burstParticle.size = Math.random() * 4 + 2;
+                burstParticle.color = '#ff00c8';
+                burstParticle.originalColor = '#ff00c8';
+                
+                particles.push(burstParticle);
+            }
+            
+            // Remove oldest particles if we have too many
+            if (particles.length > 1000) {
+                particles = particles.slice(50);
+            }
+            
+            // Change button text temporarily
+            const originalText = this.innerHTML;
+            this.innerHTML = 'EXPLORATION INITIATED! <i class="fas fa-check"></i>';
+            
+            setTimeout(() => {
+                this.innerHTML = originalText;
+            }, 2000);
+        });
+    </script>
+</body>
+</html>
